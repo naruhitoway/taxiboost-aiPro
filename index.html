@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TaxiBoost AI なる専用</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<header class="header">
+  <div class="header-title">TaxiBoost AI</div>
+  <div class="header-date" id="headerDate"></div>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<section class="tab-page active" id="tab-home">
+  <div class="hero-card">
+    <div>
+      <div class="mini-label">なる専用 / 札幌夜勤</div>
+      <div class="hero-title">今どこ行く？</div>
+    </div>
+    <div class="hero-pill" id="shiftPill">18:00-5:00</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <div>
+        <div class="mini-label">本日売上</div>
+        <div class="kpi-sales"><span>¥</span><b id="displaySales">26,600</b></div>
+      </div>
+      <div class="kpi-badge" id="rateBadge">66.5%</div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="kpi-metrics">
+      <div class="kpi-metric"><div class="kpi-metric-val" id="metricRides">12</div><div class="kpi-metric-label">乗車回数</div></div>
+      <div class="kpi-metric"><div class="kpi-metric-val" id="metricAvg">¥2,217</div><div class="kpi-metric-label">平均単価</div></div>
+      <div class="kpi-metric"><div class="kpi-metric-val" id="metricTarget">¥40,000</div><div class="kpi-metric-label">目標</div></div>
+    </div>
+  </div>
+
+  <div class="advice-card">
+    <div class="advice-icon">🧭</div>
+    <div>
+      <div class="advice-label">リアルタイム指示</div>
+      <div class="advice-text" id="adviceText">すすきの南側へ寄せる</div>
+      <div class="advice-sub" id="adviceSub">AI未使用でも時間帯ルールで動きます</div>
+    </div>
+  </div>
+
+  <div class="section-title">営業データ入力</div>
+  <div class="input-card">
+    <div class="input-row">
+      <div class="input-group"><label>現在売上</label><input id="inputSales" type="number" value="26600" inputmode="numeric"></div>
+      <div class="input-group"><label>目標売上</label><input id="inputTarget" type="number" value="40000" inputmode="numeric"></div>
+    </div>
+    <div class="input-row">
+      <div class="input-group"><label>乗車回数</label><input id="inputRides" type="number" value="12" inputmode="numeric"></div>
+      <div class="input-group"><label>現在地</label><input id="inputPlace" type="text" value="すすきの" placeholder="例：南4西3"></div>
+    </div>
+    <div class="input-row">
+      <div class="input-group"><label>Uber</label><input id="inputUber" type="number" value="0" inputmode="numeric"></div>
+      <div class="input-group"><label>DiDi</label><input id="inputDidi" type="number" value="0" inputmode="numeric"></div>
+    </div>
+    <div class="input-row">
+      <div class="input-group"><label>人の量</label>
+        <select id="inputPeople"><option>少ない</option><option selected>普通</option><option>多い</option></select>
+      </div>
+      <div class="input-group"><label>タクシー台数</label>
+        <select id="inputCars"><option>少ない</option><option selected>普通</option><option>多い</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" id="ruleBtn">ルール判断</button>
+    <button class="btn btn-primary" id="aiBtn">AI分析</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" id="gpsBtn">現在地取得</button>
+    <button class="btn btn-primary" id="saveBtn">保存</button>
+  </div>
+
+  <div class="section-title">分析結果</div>
+  <div class="analysis-card">
+    <div class="analysis-section"><div class="analysis-section-title">⚠ 課題</div><div id="issuesList"></div></div>
+    <div class="analysis-section"><div class="analysis-section-title">✓ 推奨アクション</div><div id="actionsList"></div></div>
+  </div>
+</section>
+
+<section class="tab-page" id="tab-file">
+  <div class="section-title">日報ファイル読み込み</div>
+  <label class="upload-area">
+    <input type="file" id="fileInput" accept="image/*,.txt,.csv,.json">
+    <div class="upload-icon">📎</div>
+    <div class="upload-title">日報スクショ/テキストを選択</div>
+    <div class="upload-sub">画像はAIで読み取り / テキストは自動抽出</div>
+  </label>
+  <div class="file-preview" id="filePreview"><div id="fileName"></div><div id="filePreviewContent"></div></div>
+  <div class="btn-row"><button class="btn btn-primary btn-full" id="parseBtn">日報を解析</button></div>
+  <div class="ocr-result" id="ocrResult">
+    <div class="ocr-result-label">🔍 解析結果</div>
+    <div class="ocr-parsed" id="ocrParsed"></div>
+    <div class="ocr-raw" id="ocrRaw"></div>
+    <button class="btn btn-secondary btn-full" id="applyOcrBtn">データを適用</button>
+  </div>
+</section>
+
+<section class="tab-page" id="tab-chat">
+  <div class="section-title">AIコーチに相談</div>
+  <div class="chat-area">
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-row">
+      <textarea class="chat-input" id="chatInput" placeholder="例：21時、南4西3、売上1.2万。今どこ？" rows="1"></textarea>
+      <button class="chat-send" id="chatSendBtn">➤</button>
+    </div>
+  </div>
+  <div class="section-title">クイック質問</div>
+  <div class="quick-list">
+    <button class="btn btn-ghost quick">今の時間帯でどこに行けばいい？</button>
+    <button class="btn btn-ghost quick">売上が伸びない。立て直しは？</button>
+    <button class="btn btn-ghost quick">深夜ロングを掴む動きは？</button>
+    <button class="btn btn-ghost quick">DiDiとUberはどこで待つ？</button>
+  </div>
+</section>
+
+<section class="tab-page" id="tab-history">
+  <div class="section-title">履歴 / 勝ちパターン</div>
+  <div id="historyList" class="history-list"></div>
+  <div class="section-title">自動メモ</div>
+  <div class="analysis-card">
+    <div class="analysis-section"><div class="analysis-section-title">勝ち筋</div><div id="patternList"></div></div>
+  </div>
+</section>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-tab="home">🏠<span>ホーム</span></button>
+  <button class="nav-item" data-tab="file">📄<span>日報</span></button>
+  <button class="nav-item" data-tab="chat">💬<span>相談</span></button>
+  <button class="nav-item" data-tab="history">📈<span>履歴</span></button>
+</nav>
+
+<script src="./app.js"></script>
+</body>
+</html>
